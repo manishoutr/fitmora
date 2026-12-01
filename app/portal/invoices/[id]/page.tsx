@@ -8,10 +8,11 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 export const dynamic = 'force-dynamic';
 
-export default async function InvoiceDetail({ params }: any) {
+export default async function InvoiceDetail({ params, searchParams }: any) {
   const u = await currentUser(); if (!u?.tenant_id) redirect('/login');
   if (!can(u, 'invoices')) redirect('/portal');
   const { id } = await params;
+  const sp = (await searchParams) || {};
   const d = await loadInvoice(u.tenant_id, id);
   if (!d) redirect('/portal/invoices');
   const { inv, lines, pays, tenant } = d;
@@ -25,6 +26,16 @@ export default async function InvoiceDetail({ params }: any) {
   const R = (l: any, v: any, s?: any) => <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', ...s }}><span>{l}</span><span>{v}</span></div>;
   return (
     <>
+      {(sp.welcome || sp.renewed) && (
+        <div className="card" style={{ borderLeft: '4px solid var(--ok)', marginBottom: 18, background: '#F2FBF4' }}>
+          <div style={{ fontWeight: 800, fontSize: 17, color: 'var(--ok)' }}>{sp.welcome ? 'Member added' + (inv.status === 'paid' ? ' and payment recorded' : '') : 'Membership renewed' + (inv.status === 'paid' ? ' and payment recorded' : '')}</div>
+          <div className="sm" style={{ marginTop: 4 }}>{inv.status === 'paid' ? 'Membership is active. ' : 'Invoice is open - collect payment when ready. '}Next steps:</div>
+          <div className="qa" style={{ marginTop: 10 }}>
+            <a href={'/portal/members/' + inv.member_id}>View member</a>
+            <a href={`/api/portal/invoices/${inv.id}/pdf`} target="_blank">Download receipt</a>
+            <a href="/portal">Back to dashboard</a>
+          </div>
+        </div>)}
       <div className="pagehead">
         <div>
           <Link href="/portal/invoices" className="sm" style={{ color: 'var(--brand)' }}>All invoices</Link>

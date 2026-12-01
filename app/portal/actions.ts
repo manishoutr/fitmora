@@ -116,14 +116,7 @@ export async function renewSubscription(fd: FormData) {
   revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
 }
 
-export async function recordPayment(fd: FormData) {
-  const u = await me('payments.record');
-  const invoiceId = String(fd.get('invoice_id'));
-  const amount = Number(fd.get('amount'));
-  const method = String(fd.get('method'));
-  const idem = String(fd.get('idempotency_key') || crypto.randomBytes(8).toString('hex'));
-  if (!(amount > 0)) throw new Error('Amount must be positive');
-  await tx(async (c) => {
+async function recordPaymentTx(c: any, u: any, invoiceId: string, amount: number, method: string, idem: string) {
     const inv = (await c.query('SELECT * FROM invoices WHERE id=$1 AND tenant_id=$2 FOR UPDATE', [invoiceId, u.tenant_id])).rows[0];
     if (!inv) throw new Error('Invoice not found');
     const dup = await c.query('SELECT id FROM payments WHERE tenant_id=$1 AND idempotency_key=$2', [u.tenant_id, idem]);
@@ -141,8 +134,82 @@ export async function recordPayment(fd: FormData) {
     await c.query(`INSERT INTO notifications(tenant_id,user_id,title,body) SELECT tenant_id,user_id,'Payment received',$1 FROM members WHERE id=$2 AND user_id IS NOT NULL`,
       [`Payment of Rs ${amount} recorded for invoice ${inv.invoice_number}.`, inv.member_id]);
     await audit({ tenantId: u.tenant_id, actor: u, action: 'payment.recorded', entity: 'payments', entityId: pay.id, after: { invoice: inv.invoice_number, amount, method } });
-  });
+}
+
+export async function recordPayment(fd: FormData) {
+  const u = await me('payments.record');
+  const invoiceId = String(fd.get('invoice_id'));
+  const amount = Number(fd.get('amount'));
+  const method = String(fd.get('method'));
+  const idem = String(fd.get('idempotency_key') || crypto.randomBytes(8).toString('hex'));
+  if (!(amount > 0)) throw new Error('Amount must be positive');
+  await tx(async (c) => { await recordPaymentTx(c, u, invoiceId, amount, method, idem); });
   revalidatePath('/portal/invoices'); revalidatePath('/portal/invoices/' + invoiceId); revalidatePath('/portal');
+}
+
+// Guided flow: new member + plan + payment in one submit. Lands on the
+// invoice (receipt) with a welcome banner.
+export async function joinAndPay(fd: FormData) {
+  const u = await me('members');
+  const name = String(fd.get('full_name') || '').trim();
+  if (!name) throw new Error('Name required');
+  const lim = await memberLimitStatus(u.tenant_id);
+  if (lim.reached) redirect('/portal/members?notice=limit&plan=' + encodeURIComponent(lim.plan) + '&n=' + lim.limit);
+  const planId = String(fd.get('plan_id'));
+  const start = String(fd.get('starts_on')) || new Date().toISOString().slice(0, 10);
+  const method = String(fd.get('method') || 'cash');
+  const amount = Number(fd.get('amount') || 0);
+  const idem = String(fd.get('idem') || '');
+  let memberId = '', invoiceId = '';
+  await tx(async (c) => {
+    if (idem) {
+      const d = await c.query('INSERT INTO action_dedupe(tenant_id,dedupe_key) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING dedupe_key', [u.tenant_id, idem]);
+      if (!d.rowCount) return;
+    }
+    const n = await c.query('SELECT count(*)::int AS c FROM members WHERE tenant_id=$1', [u.tenant_id]);
+    const num = 'M' + (1001 + n.rows[0].c);
+    const r = await c.query(`INSERT INTO members(tenant_id,member_number,full_name,phone,email,branch_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [u.tenant_id, num, name, String(fd.get('phone') || ''), String(fd.get('email') || ''), u.branch_id]);
+    memberId = r.rows[0].id;
+    await c.query('INSERT INTO attendance_credentials(tenant_id,member_id,token) VALUES($1,$2,$3)', [u.tenant_id, memberId, crypto.randomBytes(16).toString('hex')]);
+    await audit({ tenantId: u.tenant_id, actor: u, action: 'member.created', entity: 'members', entityId: memberId, after: { name, num } });
+    await createSubscriptionWithInvoice(c, u, memberId, planId, start);
+    invoiceId = (await c.query('SELECT id FROM invoices WHERE member_id=$1 ORDER BY created_at DESC LIMIT 1', [memberId])).rows[0].id;
+    if (amount > 0) await recordPaymentTx(c, u, invoiceId, amount, method, idem ? 'join-' + idem : crypto.randomBytes(8).toString('hex'));
+  });
+  if (!memberId) redirect('/portal/members');
+  revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
+  redirect('/portal/invoices/' + invoiceId + '?welcome=1');
+}
+
+// Guided flow: renew + collect in one submit.
+export async function renewAndPay(fd: FormData) {
+  const u = await me('subscriptions');
+  const memberId = String(fd.get('member_id'));
+  const planId = String(fd.get('plan_id') || '');
+  const method = String(fd.get('method') || 'cash');
+  const amount = Number(fd.get('amount') || 0);
+  const idem = String(fd.get('idem') || '');
+  let invoiceId = '';
+  await tx(async (c) => {
+    if (idem) {
+      const d = await c.query('INSERT INTO action_dedupe(tenant_id,dedupe_key) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING dedupe_key', [u.tenant_id, idem]);
+      if (!d.rowCount) return;
+    }
+    const mm = (await c.query('SELECT id FROM members WHERE id=$1 AND tenant_id=$2 FOR UPDATE', [memberId, u.tenant_id])).rows[0];
+    if (!mm) throw new Error('Member not found');
+    const last = (await c.query('SELECT plan_id, ends_on FROM member_subscriptions WHERE member_id=$1 AND tenant_id=$2 ORDER BY ends_on DESC LIMIT 1', [memberId, u.tenant_id])).rows[0];
+    const usePlan = planId || last?.plan_id;
+    if (!usePlan) throw new Error('No renewable plan found for this member');
+    const exp = last ? new Date(last.ends_on) : new Date(); const today = new Date(); today.setHours(0,0,0,0);
+    const start = (last && exp >= today ? new Date(exp.getTime() + 86400000) : today).toISOString().slice(0, 10);
+    await createSubscriptionWithInvoice(c, u, memberId, usePlan, start);
+    invoiceId = (await c.query('SELECT id FROM invoices WHERE member_id=$1 ORDER BY created_at DESC LIMIT 1', [memberId])).rows[0].id;
+    if (amount > 0) await recordPaymentTx(c, u, invoiceId, amount, method, idem ? 'renew-' + idem : crypto.randomBytes(8).toString('hex'));
+  });
+  if (!invoiceId) redirect('/portal/members');
+  revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
+  redirect('/portal/invoices/' + invoiceId + '?renewed=1');
 }
 
 export async function checkIn(fd: FormData) {

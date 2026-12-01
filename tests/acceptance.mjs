@@ -129,7 +129,10 @@ let accMemberId, accSubId, accInvId, accInvTotal, accToken, planPrice, planTaxPc
   // ---------- 5. Renewal from the dashboard ----------
   await dq('UPDATE member_subscriptions SET ends_on = current_date + 2 WHERE id=$1', [accSubId]);
   await o.p.goto(BASE + '/portal', { waitUntil: 'networkidle' });
-  await o.p.locator('tr', { hasText: 'Acceptance Tester' }).locator('button:text("Renew")').click();
+  await o.p.locator('tr', { hasText: 'Acceptance Tester' }).locator('a:text("Renew")').click();
+  await o.p.waitForURL('**/renew', { timeout: 15000 });
+  await o.p.fill('input[name="amount"]', '0');
+  await o.p.click('button:text("Renew and record payment")');
   const subs = await waitRows('SELECT id, status FROM member_subscriptions WHERE member_id=$1 ORDER BY created_at DESC OFFSET 1', [accMemberId]).then(async r => r.length ? dq('SELECT id, status FROM member_subscriptions WHERE member_id=$1 ORDER BY created_at DESC', [accMemberId]) : dq('SELECT id, status FROM member_subscriptions WHERE member_id=$1 ORDER BY created_at DESC', [accMemberId]));
   const [renInv] = await dq('SELECT id, total, status FROM invoices WHERE member_id=$1 ORDER BY created_at DESC LIMIT 1', [accMemberId]);
   check('renewal creates next membership and invoice', subs.length === 2 && !!renInv && renInv.id !== accInvId,
