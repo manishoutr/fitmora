@@ -205,3 +205,17 @@ html { scroll-behavior: smooth; }
 @media (max-width:700px){
   .mobilenav-links a{font-size:12px; padding:6px 10px;}
 }
+
+/* identity cells: name + number never wrap mid-cell */
+.tbl td.idcell { white-space:nowrap; }
+
+/* two-column page layouts that stack on tablets/phones */
+.split { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
+.split.s300 { grid-template-columns:minmax(0,1fr) 300px; }
+.split.s340 { grid-template-columns:minmax(0,1fr) 340px; }
+.split2 { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px; align-items:start; }
+.cal7 { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); }
+.cal7 > * { min-width:0; overflow:hidden; }
+@media (max-width:1100px){
+  .split, .split.s300, .split.s340, .split2 { grid-template-columns:1fr; }
+}
