@@ -60,9 +60,9 @@ export default async function InvoiceDetail({ params, searchParams }: any) {
             <div><div className="mut sm">Bill to</div><b>{inv.full_name}</b><div className="mut sm">{inv.member_number} {inv.phone ? '· ' + inv.phone : ''}</div></div>
             <div style={{ textAlign: 'right' }} className="sm"><div>Invoice date: {fmtDate(inv.issued_on)}</div><div>Due date: {fmtDate(inv.due_on)}</div></div>
           </div>
-          <table style={{ width: '100%', marginTop: 24, borderCollapse: 'collapse' }}>
-            <thead><tr style={{ background: '#3C3C43', color: '#fff', textAlign: 'left', fontSize: 12 }}><th style={{ padding: 8 }}>Item</th><th>Qty</th><th>Rate</th><th>GST</th><th style={{ textAlign: 'right', paddingRight: 8 }}>Amount</th></tr></thead>
-            <tbody>{lines.map((l: any) => <tr key={l.id} style={{ borderBottom: '1px solid #eee' }}><td style={{ padding: 8 }}>{l.description}</td><td>{Number(l.qty)}</td><td>{fmtINR(l.unit_price)}</td><td>{Number(l.tax_pct)}%</td><td style={{ textAlign: 'right', paddingRight: 8 }}>{fmtINR(l.amount)}</td></tr>)}</tbody>
+          <table className="invtable">
+            <thead><tr><th>Item</th><th className="n">Qty</th><th className="n">Rate</th><th className="n">GST</th><th className="n">Amount</th></tr></thead>
+            <tbody>{lines.map((l: any) => <tr key={l.id}><td>{l.description}</td><td className="n">{Number(l.qty)}</td><td className="n">{fmtINR(l.unit_price)}</td><td className="n">{Number(l.tax_pct)}%</td><td className="n">{fmtINR(l.amount)}</td></tr>)}</tbody>
           </table>
           <div style={{ marginLeft: 'auto', width: 260, marginTop: 16 }}>
             {R('Sub total', fmtINR(inv.subtotal))}
