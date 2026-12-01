@@ -23,7 +23,7 @@ export default async function Settings() {
         <div className="card"><h3>Staff accounts</h3>
           <table className="tbl cards" style={{ marginTop: 10 }}><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
             {staff.map((s: any) => <tr key={s.email}>
-              <td data-l="Name" className="sm">{s.full_name}{s.status !== 'active' && <span className="mut"> (suspended)</span>}</td>
+              <td className="idcell">{s.full_name}{s.status !== 'active' && <span className="mut"> (suspended)</span>}</td>
               <td data-l="Email" className="sm mut">{s.email}</td>
               <td data-l="Role" className="sm" style={{ textTransform: 'capitalize' }}>{s.role.replace(/_/g, ' ')}</td>
               <td>{s.email !== u.email && <form action={setStaffStatus}><input type="hidden" name="user_id" value={s.id} /><input type="hidden" name="status" value={s.status === 'active' ? 'suspended' : 'active'} /><button className="btn sm sec" type="submit">{s.status === 'active' ? 'Suspend' : 'Reactivate'}</button></form>}</td>

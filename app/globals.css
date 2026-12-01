@@ -155,7 +155,8 @@ html { scroll-behavior: smooth; }
   .tbl.cards td[data-l=""]::before { content: none; }
   .tbl.cards td.idcell { display: block; text-align: left; padding-bottom: 8px; }
   .tbl.cards td.idcell::before { content: none; }
-  .tbl.cards td .row { justify-content: flex-end; }
+  .tbl.cards td:not(.idcell) .row { justify-content: flex-end; }
+  .tbl.cards td.idcell .row { justify-content: flex-start; }
 }
 
 /* invoice summary strip: stack on phones */
