@@ -34,18 +34,18 @@ export default async function Members({ searchParams }: any) {
             {[['', 'All'], ['active', 'Active'], ['frozen', 'Frozen'], ['dues', 'With dues'], ['expiring', 'Expiring soon']].map(([v, l]) =>
               <a key={v} href={'/portal/members' + (v ? '?status=' + v : '')} style={f === v ? { borderColor: 'var(--brand)', color: 'var(--brand)', fontWeight: 700 } : {}}>{l}</a>)}
           </div>
-          <table className="tbl"><thead><tr><th>Member</th><th>Subscription</th><th>Expires</th><th>Dues</th><th>Status</th><th></th></tr></thead><tbody>
+          <table className="tbl cards"><thead><tr><th>Member</th><th>Subscription</th><th>Expires</th><th>Dues</th><th>Status</th><th></th></tr></thead><tbody>
             {members.map((m: any) => (
               <tr key={m.id}>
-                <td><div className="row" style={{ gap: 10 }}>
+                <td className="idcell"><div className="row" style={{ gap: 10 }}>
                   <span className="avatar">{m.full_name.split(' ').map((w: string) => w[0]).slice(0, 2).join('')}</span>
                   <div><a href={'/portal/members/' + m.id}><b>{m.full_name}</b></a><br /><span className="mut sm">{m.member_number} · {m.phone}</span></div>
                 </div></td>
-                <td className="sm">{m.plan_snapshot?.name || <span className="mut">none</span>}</td>
-                <td className="sm mut">{m.ends_on ? fmtDate(m.ends_on) : '-'}</td>
-                <td className="sm">{Number(m.dues) > 0 ? <span style={{ color: 'var(--warn)' }}>{fmtINR(m.dues)}</span> : '-'}</td>
-                <td><Pill s={m.sub_status || m.status} /></td>
-                <td className="sm">
+                <td data-l="Subscription" className="sm">{m.plan_snapshot?.name || <span className="mut">none</span>}</td>
+                <td data-l="Expires" className="sm mut">{m.ends_on ? fmtDate(m.ends_on) : '-'}</td>
+                <td data-l="Dues" className="sm">{Number(m.dues) > 0 ? <span style={{ color: 'var(--warn)' }}>{fmtINR(m.dues)}</span> : '-'}</td>
+                <td data-l="Status"><Pill s={m.sub_status || m.status} /></td>
+                <td data-l="" className="sm">
                   {m.sub_status === 'active' && <form action={freezeSubscription} className="row"><input type="hidden" name="subscription_id" value={m.sub_id} /><input type="hidden" name="reason" value="member request" /><button className="btn sec sm">Freeze</button></form>}
                   {m.sub_status === 'frozen' && <form action={unfreezeSubscription}><input type="hidden" name="subscription_id" value={m.sub_id} /><button className="btn sec sm">Unfreeze</button></form>}
                 </td>

@@ -130,3 +130,38 @@ html { scroll-behavior: smooth; }
 .attn { transition: box-shadow .15s ease; }
 .attn:hover { box-shadow: 0 4px 14px rgba(0,0,0,.09); }
 #new-member:target, #sell:target { box-shadow: 0 0 0 3px rgba(0,122,255,.35); }
+
+/* design polish */
+.stat .v { white-space: nowrap; }
+.pill { padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pill.ok { color: #157A34; background: #E4F5E9; }
+.pill.warn { color: #9A6200; background: #FDF1DC; }
+.pill.bad { color: #C92A20; background: #FDECEA; }
+.pill.info { color: var(--brand); background: rgba(0,122,255,.10); background: color-mix(in srgb, var(--brand) 12%, #ffffff); }
+.navlink { gap: 10px; }
+.mobilenav-links a { gap: 8px; padding: 8px 14px; min-height: 36px; align-items: center; }
+@media (max-width:1100px){
+  .btn { min-height: 44px; }
+  .btn.sm { min-height: 40px; }
+  input, select, textarea { min-height: 44px; }
+}
+@media (max-width:700px){
+  .tbl.cards thead { display: none; }
+  .tbl.cards, .tbl.cards tbody, .tbl.cards tr { display: block; }
+  .tbl.cards tr { padding: 12px 2px; border-bottom: 1px solid var(--line); }
+  .tbl.cards tr:last-child { border-bottom: none; }
+  .tbl.cards td { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 4px 0; border: none; text-align: right; }
+  .tbl.cards td::before { content: attr(data-l); font-size: 11px; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; text-align: left; }
+  .tbl.cards td[data-l=""]::before { content: none; }
+  .tbl.cards td.idcell { display: block; text-align: left; padding-bottom: 8px; }
+  .tbl.cards td.idcell::before { content: none; }
+  .tbl.cards td .row { justify-content: flex-end; }
+}
+
+/* invoice summary strip: stack on phones */
+.invstats { display:grid; grid-template-columns:repeat(3,1fr); }
+@media (max-width:700px){
+  .invstats { grid-template-columns:1fr; }
+  .invstats > div { border-left:none !important; border-top:1px solid var(--line); }
+  .invstats > div:first-child { border-top:none; }
+}

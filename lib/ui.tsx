@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Ic } from './icons';
+import { NavLinks } from './navlinks';
 import { FitmoraLogo } from './logo';
 export function Logo({ name = 'FITMORA' }: { name?: string }) {
   if (name.toUpperCase() === 'FITMORA') return <FitmoraLogo />;
@@ -19,12 +19,7 @@ export function StaffShell({ tenant, user, section, children, nav }: any) {
     <div className="shell" style={{ ['--brand' as any]: tenant.primary_color, ['--accent' as any]: tenant.accent_color }}>
       <nav className="sidenav">
         <Link href="/portal" className="logo"><Logo name={tenant.display_name || 'GYM'} /></Link>
-        {nav.map((n: any, i: number) => (
-          <span key={n.href}>
-            {n.group && (i === 0 || nav[i - 1].group !== n.group) && <div className="navgroup">{n.group}</div>}
-            <Link href={n.href} className={`navlink ${section === n.key ? 'active' : ''}`}>{n.icon && <Ic n={n.icon} s={17} />}{n.label}</Link>
-          </span>
-        ))}
+        <NavLinks nav={nav} />
         <div style={{ marginTop: 24, padding: '0 10px' }} className="sm mut">
           Signed in as<br /><b style={{ color: 'var(--txt)' }}>{user.full_name}</b><br />{user.role.replace(/_/g, ' ')}
           <form action="/logout" method="post" style={{ marginTop: 10 }}><button className="btn sec sm" style={{ width: '100%' }}>Sign out</button></form>
@@ -36,7 +31,7 @@ export function StaffShell({ tenant, user, section, children, nav }: any) {
           <form action="/logout" method="post"><button className="btn sec sm">Sign out</button></form>
         </div>
         <div className="mobilenav-links">
-          {nav.map((n: any) => <Link key={n.href} href={n.href} className={section === n.key ? 'active' : ''}>{n.icon && <Ic n={n.icon} s={15} />}{n.label}</Link>)}
+          <NavLinks nav={nav} mobile />
         </div>
       </div>
       <main className="main">{children}</main>
