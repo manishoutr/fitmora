@@ -28,36 +28,36 @@ export default async function Trainers() {
       <div className="grid c2">
         <div className="card"><h3 style={{ marginBottom: 12 }}>Trainers</h3>
           {trainers.rows.length === 0 && <p className="sm mut">No trainer accounts yet. Add one from Settings - Staff accounts.</p>}
-          <table className="tbl"><thead><tr><th>Trainer</th><th>Members</th><th>Sessions this month</th><th>Commission this month</th></tr></thead><tbody>
+          <table className="tbl cards"><thead><tr><th>Trainer</th><th>Members</th><th>Sessions this month</th><th>Commission this month</th></tr></thead><tbody>
             {trainers.rows.map((t: any) => <tr key={t.id}>
-              <td className="sm"><b>{t.full_name}</b><div className="mut sm">{t.email}{t.status !== 'active' ? ' · suspended' : ''}</div></td>
-              <td className="sm">{t.members}</td><td className="sm">{t.sessions_month}</td><td className="sm">{fmtINR(t.commission_month)}</td>
+              <td data-l="Trainer" className="sm"><b>{t.full_name}</b><div className="mut sm">{t.email}{t.status !== 'active' ? ' · suspended' : ''}</div></td>
+              <td data-l="Members" className="sm">{t.members}</td><td data-l="Sessions this month" className="sm">{t.sessions_month}</td><td data-l="Commission this month" className="sm">{fmtINR(t.commission_month)}</td>
             </tr>)}
           </tbody></table>
           <p className="sm mut" style={{ marginTop: 8 }}>Commission is each package's commission % applied to PT sales this month.</p>
         </div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>PT packages</h3>
-          <table className="tbl"><thead><tr><th>Package</th><th>Sessions</th><th>Price</th><th>Commission</th></tr></thead><tbody>
-            {pkgs.rows.map((p: any) => <tr key={p.id}><td className="sm"><b>{p.name}</b></td><td className="sm">{p.sessions}</td><td className="sm">{fmtINR(p.price)}</td><td className="sm">{p.commission_pct}%</td></tr>)}
+          <table className="tbl cards"><thead><tr><th>Package</th><th>Sessions</th><th>Price</th><th>Commission</th></tr></thead><tbody>
+            {pkgs.rows.map((p: any) => <tr key={p.id}><td data-l="Package" className="sm"><b>{p.name}</b></td><td data-l="Sessions" className="sm">{p.sessions}</td><td data-l="Price" className="sm">{fmtINR(p.price)}</td><td data-l="Commission" className="sm">{p.commission_pct}%</td></tr>)}
             {pkgs.rows.length === 0 && <tr><td className="sm mut" colSpan={4}>No packages yet.</td></tr>}
           </tbody></table>
           <form action={addPtPackage} style={{ marginTop: 14 }}>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <input name="name" className="input" placeholder="Package name" required style={{ flex: 2, minWidth: 140 }} />
-              <input name="sessions" className="input" type="number" min="1" placeholder="Sessions" required style={{ width: 90 }} />
-              <input name="price" className="input" type="number" min="0" step="0.01" placeholder="Price Rs" required style={{ width: 110 }} />
-              <input name="commission_pct" className="input" type="number" min="0" max="100" step="0.5" placeholder="Comm %" style={{ width: 90 }} />
-              <button className="btn sm" type="submit">Add package</button>
+            <div className="grid c4" style={{ gap: 12, alignItems: 'end' }}>
+              <div><label>Package name</label><input name="name" className="input" required /></div>
+              <div><label>Sessions</label><input name="sessions" className="input" type="number" min="1" required /></div>
+              <div><label>Price (Rs)</label><input name="price" className="input" type="number" min="0" step="0.01" required /></div>
+              <div><label>Commission %</label><input name="commission_pct" className="input" type="number" min="0" max="100" step="0.5" /></div>
             </div>
+            <button className="btn" type="submit" style={{ marginTop: 12 }}>Add package</button>
           </form>
           <p className="sm mut" style={{ marginTop: 8 }}>Sell a package from a member's profile; the invoice is created automatically.</p>
         </div>
         <div className="card" style={{ gridColumn: '1 / -1' }}><h3 style={{ marginBottom: 12 }}>Active PT packages</h3>
           {activeMpp.rows.length === 0 && <p className="sm mut">No active PT packages.</p>}
-          <table className="tbl"><thead><tr><th>Member</th><th>Package</th><th>Trainer</th><th>Sessions left</th><th></th></tr></thead><tbody>
+          <table className="tbl cards"><thead><tr><th>Member</th><th>Package</th><th>Trainer</th><th>Sessions left</th><th></th></tr></thead><tbody>
             {activeMpp.rows.map((m: any) => <tr key={m.id}>
-              <td className="sm"><b>{m.member}</b></td><td className="sm">{m.package}</td><td className="sm">{m.trainer || '-'}</td>
-              <td className="sm">{m.sessions_total - m.sessions_used} of {m.sessions_total}</td>
+              <td data-l="Member" className="sm"><b>{m.member}</b></td><td data-l="Package" className="sm">{m.package}</td><td data-l="Trainer" className="sm">{m.trainer || '-'}</td>
+              <td data-l="Sessions left" className="sm">{m.sessions_total - m.sessions_used} of {m.sessions_total}</td>
               <td><form action={usePtSession}><input type="hidden" name="mpp_id" value={m.id} /><button className="btn sm sec" type="submit">Log session</button></form></td>
             </tr>)}
           </tbody></table>

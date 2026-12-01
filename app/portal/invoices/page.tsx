@@ -33,7 +33,7 @@ export default async function Invoices({ searchParams }: any) {
         <Link href="/portal/invoices/new" className="btn">+ New invoice</Link>
       </div>
       <div className="card" style={{ marginBottom: 16, padding: 0, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)' }}>
+        <div className="invstats">
           {[['Total outstanding', fmtINR(outstanding), 'var(--txt)'], ['Overdue', fmtINR(overdueAmt), overdueAmt > 0 ? '#E52D22' : 'var(--txt)'], ['Received, last 30 days', fmtINR(paid30), '#1E9E44']].map(([l, v, c], i) => (
             <div key={l} style={{ padding: '18px 22px', borderLeft: i ? '1px solid var(--line)' : 'none' }}>
               <div className="sm mut" style={{ textTransform: 'uppercase', fontSize: 12, letterSpacing: '.04em', fontWeight: 600 }}>{l}</div>
@@ -53,18 +53,18 @@ export default async function Invoices({ searchParams }: any) {
             <input name="q" defaultValue={search} placeholder="Search invoice # or customer" style={{ width: 240, padding: '7px 12px', fontSize: 13, margin: 0 }} />
           </form>
         </div>
-        <table className="tbl"><thead><tr><th>Date</th><th>Invoice #</th><th>Customer</th><th>Status</th><th>Due date</th><th style={{ textAlign: 'right' }}>Amount</th><th style={{ textAlign: 'right' }}>Balance due</th></tr></thead><tbody>
+        <table className="tbl cards"><thead><tr><th>Date</th><th>Invoice #</th><th>Customer</th><th>Status</th><th>Due date</th><th style={{ textAlign: 'right' }}>Amount</th><th style={{ textAlign: 'right' }}>Balance due</th></tr></thead><tbody>
           {inv.map((i: any) => {
             const bal = Number(i.total) - Number(i.amount_paid);
             return (
               <tr key={i.id}>
-                <td className="sm mut">{fmtDate(i.issued_on)}</td>
-                <td className="sm"><Link href={'/portal/invoices/' + i.id} style={{ color: 'var(--brand)', fontWeight: 600 }}>{i.invoice_number}</Link></td>
-                <td className="sm">{i.full_name}<br /><span className="mut">{i.member_number}</span></td>
-                <td>{i.overdue ? <span className="pill bad">overdue</span> : <Pill s={i.status} />}</td>
-                <td className="sm mut">{fmtDate(i.due_on)}</td>
-                <td className="sm" style={{ textAlign: 'right' }}>{fmtINR(i.total)}</td>
-                <td className="sm" style={{ textAlign: 'right', fontWeight: 600 }}>{bal > 0 && !['void', 'draft'].includes(i.status) ? fmtINR(bal) : '-'}</td>
+                <td data-l="Date" className="sm mut">{fmtDate(i.issued_on)}</td>
+                <td data-l="Invoice" className="sm"><Link href={'/portal/invoices/' + i.id} style={{ color: 'var(--brand)', fontWeight: 600 }}>{i.invoice_number}</Link></td>
+                <td className="sm idcell">{i.full_name}<br /><span className="mut">{i.member_number}</span></td>
+                <td data-l="Status">{i.overdue ? <span className="pill bad">overdue</span> : <Pill s={i.status} />}</td>
+                <td data-l="Due date" className="sm mut">{fmtDate(i.due_on)}</td>
+                <td data-l="Amount" className="sm" style={{ textAlign: 'right' }}>{fmtINR(i.total)}</td>
+                <td data-l="Balance" className="sm" style={{ textAlign: 'right', fontWeight: 600 }}>{bal > 0 && !['void', 'draft'].includes(i.status) ? fmtINR(bal) : '-'}</td>
               </tr>);
           })}
           {inv.length === 0 && <tr><td colSpan={7} className="sm mut" style={{ padding: 30, textAlign: 'center' }}>No invoices here. <Link href="/portal/invoices/new" style={{ color: 'var(--brand)' }}>Create one</Link>.</td></tr>}

@@ -12,5 +12,5 @@ export async function tenantById(id) {
 export function brandVars(t) {
   return { '--brand': t?.primary_color || '#6C5CE7', '--accent': t?.accent_color || '#00D1B2' };
 }
-export const fmtINR = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-export const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+export const fmtINR = (n) => 'Rs\u00A0' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+export const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '\u00A0') : '-';

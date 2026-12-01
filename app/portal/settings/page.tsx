@@ -21,27 +21,27 @@ export default async function Settings() {
           <p className="sm"><b>{t.name}</b><br /><span className="mut">{t.address} - {t.phone}</span></p>
         </div>
         <div className="card"><h3>Staff accounts</h3>
-          <table className="tbl" style={{ marginTop: 10 }}><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
+          <table className="tbl cards" style={{ marginTop: 10 }}><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>
             {staff.map((s: any) => <tr key={s.email}>
-              <td className="sm">{s.full_name}{s.status !== 'active' && <span className="mut"> (suspended)</span>}</td>
-              <td className="sm mut">{s.email}</td>
-              <td className="sm" style={{ textTransform: 'capitalize' }}>{s.role.replace(/_/g, ' ')}</td>
+              <td data-l="Name" className="sm">{s.full_name}{s.status !== 'active' && <span className="mut"> (suspended)</span>}</td>
+              <td data-l="Email" className="sm mut">{s.email}</td>
+              <td data-l="Role" className="sm" style={{ textTransform: 'capitalize' }}>{s.role.replace(/_/g, ' ')}</td>
               <td>{s.email !== u.email && <form action={setStaffStatus}><input type="hidden" name="user_id" value={s.id} /><input type="hidden" name="status" value={s.status === 'active' ? 'suspended' : 'active'} /><button className="btn sm sec" type="submit">{s.status === 'active' ? 'Suspend' : 'Reactivate'}</button></form>}</td>
             </tr>)}
           </tbody></table>
           <form action={addStaff} style={{ marginTop: 14 }}>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <input name="full_name" className="input" placeholder="Full name" required style={{ flex: 1, minWidth: 130 }} />
-              <input name="email" className="input" type="email" placeholder="Email" required style={{ flex: 1, minWidth: 160 }} />
-              <select name="role" className="input" defaultValue="trainer" style={{ width: 150 }}>
+            <div className="grid c2" style={{ gap: 12 }}>
+              <div><label>Full name</label><input name="full_name" className="input" required /></div>
+              <div><label>Email</label><input name="email" className="input" type="email" required /></div>
+              <div><label>Role</label><select name="role" className="input" defaultValue="trainer">
                 <option value="trainer">Trainer</option>
                 <option value="receptionist">Receptionist</option>
                 <option value="accountant">Accountant</option>
                 <option value="gym_manager">Gym manager</option>
-              </select>
-              <input name="password" className="input" placeholder="Password (default demo1234)" style={{ flex: 1, minWidth: 150 }} />
-              <button className="btn sm" type="submit">Add staff</button>
+              </select></div>
+              <div><label>Password</label><input name="password" className="input" placeholder="Leave blank for demo1234" /></div>
             </div>
+            <button className="btn" type="submit" style={{ marginTop: 12 }}>Add staff</button>
           </form>
           <p className="sm mut" style={{ marginTop: 8 }}>Roles decide what each person can open. A suspended account cannot sign in.</p>
         </div>

@@ -104,18 +104,18 @@ export default async function Reports({ searchParams }: any) {
             {retention.rows.map((r: any) => <tr key={r.status}><td className="sm" style={{ textTransform: 'capitalize' }}>{r.status.replace(/_/g, ' ')}</td><td className="sm">{r.c}</td></tr>)}
           </tbody></table></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Expenses - {PERIODS[period].label.toLowerCase()}</h3>
-          <table className="tbl"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th></tr></thead><tbody>
-            {expenses.rows.map((e: any, i: number) => <tr key={i}><td className="sm">{new Date(e.spent_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td><td className="sm" style={{ textTransform: 'capitalize' }}>{e.category}</td><td className="sm mut">{e.note || ''}</td><td className="sm">{fmtINR(e.amount)}</td></tr>)}
+          <table className="tbl cards"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th></tr></thead><tbody>
+            {expenses.rows.map((e: any, i: number) => <tr key={i}><td data-l="Date" className="sm">{new Date(e.spent_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td><td data-l="Category" className="sm" style={{ textTransform: 'capitalize' }}>{e.category}</td><td data-l="Note" className="sm mut">{e.note || ''}</td><td data-l="Amount" className="sm">{fmtINR(e.amount)}</td></tr>)}
             {expenses.rows.length === 0 && <tr><td className="sm mut" colSpan={4}>No expenses recorded in this period.</td></tr>}
           </tbody></table>
           <form action={addExpense} style={{ marginTop: 12 }}>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <input name="category" className="input" placeholder="Category" required style={{ width: 130 }} />
-              <input name="amount" className="input" type="number" min="1" step="0.01" placeholder="Rs" required style={{ width: 100 }} />
-              <input name="spent_on" className="input" type="date" style={{ width: 150 }} />
-              <input name="note" className="input" placeholder="Note" style={{ flex: 1, minWidth: 120 }} />
-              <button className="btn sm" type="submit">Add expense</button>
+            <div className="grid c4" style={{ gap: 12, alignItems: 'end' }}>
+              <div><label>Category</label><input name="category" className="input" required /></div>
+              <div><label>Amount (Rs)</label><input name="amount" className="input" type="number" min="1" step="0.01" required /></div>
+              <div><label>Date</label><input name="spent_on" className="input" type="date" /></div>
+              <div><label>Note</label><input name="note" className="input" /></div>
             </div>
+            <button className="btn" type="submit" style={{ marginTop: 12 }}>Add expense</button>
           </form>
         </div>
       </div>

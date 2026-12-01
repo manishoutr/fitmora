@@ -94,9 +94,9 @@ export default async function PortalHome({ searchParams }: any) {
 
       <h3 style={{ margin: '4px 0 12px' }}>Needs attention</h3>
       <div className="grid c3" style={{ marginBottom: 24 }}>
-        <Attention n={fmtINR(k.dues)} label="Dues to collect" sub={`${k.members_with_dues} member${k.members_with_dues == 1 ? '' : 's'} with unpaid invoices`} href="/portal/members?status=dues" tone="var(--warn)" />
-        <Attention n={k.expiring} label="Memberships expiring" sub="within 15 days - renew before they lapse" href="/portal/members?status=expiring" tone="var(--brand)" />
-        <Attention n={k.overdue_invoices} label="Overdue invoices" sub={`${k.open_invoices} open invoices in total`} href="/portal/invoices?status=overdue" tone="var(--bad)" />
+        <Attention n={fmtINR(k.dues)} label="Dues to collect" sub={`${k.members_with_dues} member${k.members_with_dues == 1 ? '' : 's'} with unpaid invoices`} href="/portal/members?status=dues" tone={Number(k.dues) > 0 ? "var(--warn)" : "var(--mut)"} />
+        <Attention n={k.expiring} label="Memberships expiring" sub="within 15 days - renew before they lapse" href="/portal/members?status=expiring" tone={k.expiring > 0 ? "var(--brand)" : "var(--mut)"} />
+        <Attention n={k.overdue_invoices} label="Overdue invoices" sub={`${k.open_invoices} open invoices in total`} href="/portal/invoices?status=overdue" tone={k.overdue_invoices > 0 ? "var(--bad)" : "var(--mut)"} />
       </div>
 
       <h3 style={{ margin: '4px 0 12px' }}>Quick actions</h3>
@@ -133,17 +133,17 @@ export default async function PortalHome({ searchParams }: any) {
       </div>
       <div className="grid c3">
         <div className="card"><h3 style={{ marginBottom: 12 }}>Expiring memberships</h3>
-          <table className="tbl"><tbody>
-            {expiring.rows.map((r: any) => <tr key={r.member_number}><td>{r.full_name}<br /><span className="mut sm">{r.member_number}</span></td><td><Pill s={r.status} /></td><td className="sm mut">{fmtDate(r.ends_on)}</td>
-              <td><a className="btn sec sm" href={'/portal/members/' + r.member_id + '/renew'}>Renew</a></td></tr>)}
+          <table className="tbl cards"><tbody>
+            {expiring.rows.map((r: any) => <tr key={r.member_number}><td className="idcell">{r.full_name}<br /><span className="mut sm">{r.member_number}</span></td><td data-l="Status"><Pill s={r.status} /></td><td data-l="Ends" className="sm mut">{fmtDate(r.ends_on)}</td>
+              <td data-l=""><a className="btn sec sm" href={'/portal/members/' + r.member_id + '/renew'}>Renew</a></td></tr>)}
           </tbody></table></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Recent payments</h3>
-          <table className="tbl"><tbody>
-            {recent.rows.map((r: any, i: number) => <tr key={i}><td>{r.full_name}</td><td className="sm mut">{r.method}</td><td>{fmtINR(r.amount)}</td></tr>)}
+          <table className="tbl cards"><tbody>
+            {recent.rows.map((r: any, i: number) => <tr key={i}><td className="idcell">{r.full_name}</td><td data-l="Mode" className="sm mut">{r.method}</td><td data-l="Amount">{fmtINR(r.amount)}</td></tr>)}
           </tbody></table></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Attendance feed</h3>
-          <table className="tbl"><tbody>
-            {att.rows.map((r: any, i: number) => <tr key={i}><td>{r.full_name}</td><td><Pill s={r.result} /></td><td className="sm mut">{new Date(r.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td></tr>)}
+          <table className="tbl cards"><tbody>
+            {att.rows.map((r: any, i: number) => <tr key={i}><td className="idcell">{r.full_name}</td><td data-l="Result"><Pill s={r.result} /></td><td data-l="Time" className="sm mut">{new Date(r.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td></tr>)}
           </tbody></table></div>
       </div>
     </>

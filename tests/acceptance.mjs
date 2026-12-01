@@ -11,7 +11,7 @@ const FLEX = '4ec67f34-3c3d-4e4b-b8b3-7aac6e0d4309';
 let pass = 0, fail = 0;
 const results = [];
 function check(name, ok, detail = '') { ok ? pass++ : fail++; results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); }
-const fmtINR = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const fmtINR = (n) => 'Rs\u00A0' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 const { Client } = await import('pg');
 const db = new Client({ connectionString: DBURL });
