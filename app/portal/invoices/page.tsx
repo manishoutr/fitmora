@@ -34,10 +34,10 @@ export default async function Invoices({ searchParams }: any) {
       </div>
       <div className="card" style={{ marginBottom: 16, padding: 0, overflow: 'hidden' }}>
         <div className="invstats">
-          {[['Total outstanding', fmtINR(outstanding), 'var(--txt)'], ['Overdue', fmtINR(overdueAmt), overdueAmt > 0 ? '#E52D22' : 'var(--txt)'], ['Received, last 30 days', fmtINR(paid30), '#1E9E44']].map(([l, v, c], i) => (
+          {[['Total outstanding', fmtINR(outstanding), 'var(--txt)'], ['Overdue', fmtINR(overdueAmt), overdueAmt > 0 ? 'var(--badtxt)' : 'var(--txt)'], ['Received, last 30 days', fmtINR(paid30), '#1E9E44']].map(([l, v, c], i) => (
             <div key={l} style={{ padding: '18px 22px', borderLeft: i ? '1px solid var(--line)' : 'none' }}>
               <div className="sm mut" style={{ textTransform: 'uppercase', fontSize: 12, letterSpacing: '.04em', fontWeight: 600 }}>{l}</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: c as string, marginTop: 4 }}>{v}</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: c as string, marginTop: 4 }}>{v}</div>
             </div>))}
         </div>
       </div>

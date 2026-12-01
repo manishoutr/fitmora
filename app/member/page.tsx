@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { TabBar, useApi, fmtD, fmtR, Loading } from './ui';
+import { brandFg } from '../../lib/ui';
 
 function Rings({ visits, streak, classes }: { visits: number; streak: number; classes: number }) {
   const ring = (r: number, pct: number, color: string, key: number) => {
@@ -24,7 +25,7 @@ export default function MemberHome() {
   const t = data.tenant; const s = data.subscription;
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <div style={{ ['--brand' as any]: t.primary_color, ['--accent' as any]: t.accent_color }}>
+    <div style={{ ['--brand' as any]: t.primary_color, ['--accent' as any]: t.accent_color, ['--brand-fg' as any]: brandFg(t.primary_color) }}>
       <div className="mobhead">
         <Link href="/member/notifications" style={{ position: 'absolute', right: 18, top: 18, textDecoration: 'none', color: 'inherit' }}>
           <span style={{ position: 'relative', fontSize: 20 }}>&#128276;

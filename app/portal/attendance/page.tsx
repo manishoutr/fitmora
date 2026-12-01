@@ -53,7 +53,7 @@ export default async function Attendance({ searchParams }: any) {
         <Stat v={expiring.rowCount} l="Memberships expiring in 7 days" />
       </div>
       {res && <div className={`flash ${res === 'ok' ? '' : res === 'pending' ? '' : 'err'}`}>{msg} ({res.replace(/_/g, ' ')})</div>}
-      <div className="grid c3" style={{ gridTemplateColumns: '340px 1fr 320px' }}>
+      <div className="split3">
         <div className="card">
           <Scanner />
           <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '16px 0' }} />

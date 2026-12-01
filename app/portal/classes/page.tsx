@@ -44,13 +44,13 @@ export default async function Classes({ searchParams }: any) {
           <Link className="btn sec sm" href={'/portal/classes?w=' + (offset + 1)}>Next ›</Link>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 20, alignItems: 'start' }}>
+      <div className="split s300">
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="row" style={{ justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--line)' }}>
             <b>{label}</b>
             <span className="sm mut">{total} sessions · {filled}/{seats} seats booked</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0,1fr))' }}>
+          <div className="cal7">
             {days.map((d, i) => {
               const isToday = iso(d) === iso(today);
               const list = sessions.rows.filter((s: any) => iso(new Date(s.starts_at)) === iso(d));

@@ -32,7 +32,7 @@ export default function InvoiceForm({ members, plans, items, tenant }: any) {
   };
   const cell: any = { padding: '8px 6px', fontSize: 14, margin: 0 };
   return (
-    <form action={createInvoice} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)', gap: 20, alignItems: 'start' }}>
+    <form action={createInvoice} className="split2">
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
       <div className="card">
         <label>Customer name *</label>
