@@ -123,3 +123,10 @@ footer { border-top:1px solid var(--line); padding:34px 0; color:var(--mut); fon
   .pagehead .row{flex-wrap:wrap;}
   footer .row{flex-direction:column; align-items:flex-start; gap:10px;}
 }
+
+/* owner command center */
+html { scroll-behavior: smooth; }
+.attn { transition: box-shadow .15s ease; }
+.attn:hover { box-shadow: 0 4px 14px rgba(0,0,0,.09); }
+#new-member:target, #sell:target { box-shadow: 0 0 0 3px rgba(0,122,255,.35); }
+@media (max-width:900px){ .grid.c4{grid-template-columns:1fr 1fr !important;} }
