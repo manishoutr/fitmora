@@ -19,6 +19,11 @@ export async function addMember(fd: FormData) {
   const u = await me('members');
   const name = String(fd.get('full_name') || '').trim();
   if (!name) throw new Error('Name required');
+  const idem = String(fd.get('idem') || '');
+  if (idem) {
+    const d = await q('INSERT INTO action_dedupe(tenant_id,dedupe_key) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING dedupe_key', [u.tenant_id, idem]);
+    if (!d.rowCount) { revalidatePath('/portal/members'); return; }
+  }
   const lim = await memberLimitStatus(u.tenant_id);
   if (lim.reached) redirect('/portal/members?notice=limit&plan=' + encodeURIComponent(lim.plan) + '&n=' + lim.limit);
   const n = await q('SELECT count(*)::int AS c FROM members WHERE tenant_id=$1', [u.tenant_id]);
@@ -53,74 +58,62 @@ export async function archivePlan(fd: FormData) {
 }
 
 
-async function createSubscriptionWithInvoice(u: any, memberId: string, planId: string, start: string) {
-  await tx(async (c) => {
-    const m = (await c.query('SELECT * FROM members WHERE id=$1 AND tenant_id=$2', [memberId, u.tenant_id])).rows[0];
-    if (!m) throw new Error('Member not found');
-    const p = (await c.query('SELECT * FROM membership_plans WHERE id=$1 AND tenant_id=$2 AND active', [planId, u.tenant_id])).rows[0];
-    if (!p) throw new Error('Plan not found');
-    const ends = await c.query(`SELECT ($1::date + $2::int) AS e`, [start, p.duration_days]);
-    const sub = (await c.query(`INSERT INTO member_subscriptions(tenant_id,member_id,plan_id,plan_snapshot,status,starts_on,ends_on)
-      VALUES($1,$2,$3,$4,'pending_payment',$5,$6) RETURNING id`,
-      [u.tenant_id, memberId, planId, JSON.stringify({ name: p.name, price: p.price, duration_days: p.duration_days, tax_pct: p.tax_pct, joining_fee: p.joining_fee }), start, ends.rows[0].e])).rows[0];
-    await c.query('INSERT INTO subscription_events(subscription_id,tenant_id,kind,actor_id) VALUES($1,$2,$3,$4)', [sub.id, u.tenant_id, 'created', u.id]);
-    const yr = new Date().getMonth() >= 3 ? `${String(new Date().getFullYear()).slice(2)}${String(new Date().getFullYear() + 1).slice(2)}` : `${String(new Date().getFullYear() - 1).slice(2)}${String(new Date().getFullYear()).slice(2)}`;
-    const tslug = (await c.query('SELECT slug FROM tenants WHERE id=$1', [u.tenant_id])).rows[0].slug;
-    const prefix = tslug.split('-').map((w: string) => w[0]).join('').toUpperCase() + '-' + yr + '-';
-    const cnt = (await c.query('SELECT count(*)::int AS c FROM invoices WHERE tenant_id=$1', [u.tenant_id])).rows[0].c;
-    const sub_total = Number(p.price) + Number(p.joining_fee || 0);
-    const tax = Math.round(Number(p.price) * Number(p.tax_pct) / 100 * 100) / 100;
-    const inv = (await c.query(`INSERT INTO invoices(tenant_id,invoice_number,member_id,subscription_id,status,subtotal,tax,total,due_on)
-      VALUES($1,$2,$3,$4,'open',$5,$6,$7,current_date+10) RETURNING id`,
-      [u.tenant_id, prefix + (101 + cnt), memberId, sub.id, sub_total, tax, sub_total + tax])).rows[0];
-    await c.query(`INSERT INTO invoice_lines(invoice_id,description,qty,unit_price,tax_pct,amount) VALUES($1,$2,1,$3,$4,$3),($1,'Joining fee',1,$5,0,$5)`,
-      [inv.id, p.name + ' membership', p.price, p.tax_pct, p.joining_fee || 0]);
-    await audit({ tenantId: u.tenant_id, actor: u, action: 'subscription.created', entity: 'member_subscriptions', entityId: sub.id, after: { member: m.full_name, plan: p.name } });
-  });
-  revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
+// Creates the subscription + GST invoice inside an existing transaction.
+// Idempotent: a reused idem key (double-click, retry, back-button resubmit) is a no-op.
+// Legit back-to-back renewals always render a fresh key, so they still work.
+async function createSubscriptionWithInvoice(c: any, u: any, memberId: string, planId: string, start: string, idem?: string) {
+  if (idem) {
+    const d = await c.query('INSERT INTO action_dedupe(tenant_id,dedupe_key) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING dedupe_key', [u.tenant_id, idem]);
+    if (!d.rowCount) return;
+  }
+  const m = (await c.query('SELECT * FROM members WHERE id=$1 AND tenant_id=$2 FOR UPDATE', [memberId, u.tenant_id])).rows[0];
+  if (!m) throw new Error('Member not found');
+  const p = (await c.query('SELECT * FROM membership_plans WHERE id=$1 AND tenant_id=$2 AND active', [planId, u.tenant_id])).rows[0];
+  if (!p) throw new Error('Plan not found');
+  const ends = await c.query(`SELECT ($1::date + $2::int) AS e`, [start, p.duration_days]);
+  const sub = (await c.query(`INSERT INTO member_subscriptions(tenant_id,member_id,plan_id,plan_snapshot,status,starts_on,ends_on)
+    VALUES($1,$2,$3,$4,'pending_payment',$5,$6) RETURNING id`,
+    [u.tenant_id, memberId, planId, JSON.stringify({ name: p.name, price: p.price, duration_days: p.duration_days, tax_pct: p.tax_pct, joining_fee: p.joining_fee }), start, ends.rows[0].e])).rows[0];
+  await c.query('INSERT INTO subscription_events(subscription_id,tenant_id,kind,actor_id) VALUES($1,$2,$3,$4)', [sub.id, u.tenant_id, 'created', u.id]);
+  // invoice with sequential tenant number
+  const yr = new Date().getMonth() >= 3 ? `${String(new Date().getFullYear()).slice(2)}${String(new Date().getFullYear() + 1).slice(2)}` : `${String(new Date().getFullYear() - 1).slice(2)}${String(new Date().getFullYear()).slice(2)}`;
+  const tslug = (await c.query('SELECT slug FROM tenants WHERE id=$1', [u.tenant_id])).rows[0].slug;
+  const prefix = tslug.split('-').map((w: string) => w[0]).join('').toUpperCase() + '-' + yr + '-';
+  const cnt = (await c.query('SELECT count(*)::int AS c FROM invoices WHERE tenant_id=$1', [u.tenant_id])).rows[0].c;
+  const sub_total = Number(p.price) + Number(p.joining_fee || 0);
+  const tax = Math.round(Number(p.price) * Number(p.tax_pct) / 100 * 100) / 100;
+  const inv = (await c.query(`INSERT INTO invoices(tenant_id,invoice_number,member_id,subscription_id,status,subtotal,tax,total,due_on)
+    VALUES($1,$2,$3,$4,'open',$5,$6,$7,current_date+10) RETURNING id`,
+    [u.tenant_id, prefix + (101 + cnt), memberId, sub.id, sub_total, tax, sub_total + tax])).rows[0];
+  await c.query(`INSERT INTO invoice_lines(invoice_id,description,qty,unit_price,tax_pct,amount) VALUES($1,$2,1,$3,$4,$3),($1,'Joining fee',1,$5,0,$5)`,
+    [inv.id, p.name + ' membership', p.price, p.tax_pct, p.joining_fee || 0]);
+  await audit({ tenantId: u.tenant_id, actor: u, action: 'subscription.created', entity: 'member_subscriptions', entityId: sub.id, after: { member: m.full_name, plan: p.name } });
 }
 
 export async function assignSubscription(fd: FormData) {
   const u = await me('subscriptions');
   const memberId = String(fd.get('member_id')); const planId = String(fd.get('plan_id'));
   const start = String(fd.get('starts_on')) || new Date().toISOString().slice(0, 10);
-  await tx(async (c) => {
-    const m = (await c.query('SELECT * FROM members WHERE id=$1 AND tenant_id=$2', [memberId, u.tenant_id])).rows[0];
-    if (!m) throw new Error('Member not found');
-    const p = (await c.query('SELECT * FROM membership_plans WHERE id=$1 AND tenant_id=$2 AND active', [planId, u.tenant_id])).rows[0];
-    if (!p) throw new Error('Plan not found');
-    const ends = await c.query(`SELECT ($1::date + $2::int) AS e`, [start, p.duration_days]);
-    const sub = (await c.query(`INSERT INTO member_subscriptions(tenant_id,member_id,plan_id,plan_snapshot,status,starts_on,ends_on)
-      VALUES($1,$2,$3,$4,'pending_payment',$5,$6) RETURNING id`,
-      [u.tenant_id, memberId, planId, JSON.stringify({ name: p.name, price: p.price, duration_days: p.duration_days, tax_pct: p.tax_pct, joining_fee: p.joining_fee }), start, ends.rows[0].e])).rows[0];
-    await c.query('INSERT INTO subscription_events(subscription_id,tenant_id,kind,actor_id) VALUES($1,$2,$3,$4)', [sub.id, u.tenant_id, 'created', u.id]);
-    // invoice with sequential tenant number
-    const yr = new Date().getMonth() >= 3 ? `${String(new Date().getFullYear()).slice(2)}${String(new Date().getFullYear() + 1).slice(2)}` : `${String(new Date().getFullYear() - 1).slice(2)}${String(new Date().getFullYear()).slice(2)}`;
-    const tslug = (await c.query('SELECT slug FROM tenants WHERE id=$1', [u.tenant_id])).rows[0].slug;
-    const prefix = tslug.split('-').map((w: string) => w[0]).join('').toUpperCase() + '-' + yr + '-';
-    const cnt = (await c.query('SELECT count(*)::int AS c FROM invoices WHERE tenant_id=$1', [u.tenant_id])).rows[0].c;
-    const sub_total = Number(p.price) + Number(p.joining_fee || 0);
-    const tax = Math.round(Number(p.price) * Number(p.tax_pct) / 100 * 100) / 100;
-    const inv = (await c.query(`INSERT INTO invoices(tenant_id,invoice_number,member_id,subscription_id,status,subtotal,tax,total,due_on)
-      VALUES($1,$2,$3,$4,'open',$5,$6,$7,current_date+10) RETURNING id`,
-      [u.tenant_id, prefix + (101 + cnt), memberId, sub.id, sub_total, tax, sub_total + tax])).rows[0];
-    await c.query(`INSERT INTO invoice_lines(invoice_id,description,qty,unit_price,tax_pct,amount) VALUES($1,$2,1,$3,$4,$3),($1,'Joining fee',1,$5,0,$5)`,
-      [inv.id, p.name + ' membership', p.price, p.tax_pct, p.joining_fee || 0]);
-    await audit({ tenantId: u.tenant_id, actor: u, action: 'subscription.created', entity: 'member_subscriptions', entityId: sub.id, after: { member: m.full_name, plan: p.name } });
-  });
-  revalidatePath('/portal/members'); revalidatePath('/portal/invoices');
+  const idem = String(fd.get('idem') || '');
+  await tx(async (c) => { await createSubscriptionWithInvoice(c, u, memberId, planId, start, idem); });
+  revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
 }
 
 
 export async function renewSubscription(fd: FormData) {
   const u = await me('subscriptions');
   const memberId = String(fd.get('member_id'));
-  const last = (await q(`SELECT s.*, p.id AS pid FROM member_subscriptions s LEFT JOIN membership_plans p ON p.id=s.plan_id
-    WHERE s.member_id=$1 AND s.tenant_id=$2 ORDER BY s.ends_on DESC LIMIT 1`, [memberId, u.tenant_id])).rows[0];
-  if (!last || !last.pid) throw new Error('No renewable plan found for this member');
-  const exp = new Date(last.ends_on); const today = new Date(); today.setHours(0,0,0,0);
-  const start = (exp >= today ? new Date(exp.getTime() + 86400000) : today).toISOString().slice(0, 10);
-  await createSubscriptionWithInvoice(u, memberId, last.pid, start);
+  const idem = String(fd.get('idem') || '');
+  await tx(async (c) => {
+    const mm = (await c.query('SELECT id FROM members WHERE id=$1 AND tenant_id=$2 FOR UPDATE', [memberId, u.tenant_id])).rows[0];
+    if (!mm) throw new Error('Member not found');
+    const last = (await c.query('SELECT plan_id, ends_on FROM member_subscriptions WHERE member_id=$1 AND tenant_id=$2 ORDER BY ends_on DESC LIMIT 1', [memberId, u.tenant_id])).rows[0];
+    if (!last || !last.plan_id) throw new Error('No renewable plan found for this member');
+    const exp = new Date(last.ends_on); const today = new Date(); today.setHours(0,0,0,0);
+    const start = (exp >= today ? new Date(exp.getTime() + 86400000) : today).toISOString().slice(0, 10);
+    await createSubscriptionWithInvoice(c, u, memberId, last.plan_id, start, idem);
+  });
+  revalidatePath('/portal/members'); revalidatePath('/portal/invoices'); revalidatePath('/portal');
 }
 
 export async function recordPayment(fd: FormData) {

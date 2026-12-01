@@ -3,6 +3,7 @@ import { loadInvoice } from '../../../../lib/invoice-data';
 import { Pill } from '../../../../lib/ui';
 import { fmtDate, fmtINR } from '../../../../lib/tenant';
 import { recordPayment, sendInvoice, voidInvoice, issueCreditNote } from '../../actions';
+import { SubmitBtn } from '../../../../lib/submit';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 export const dynamic = 'force-dynamic';
@@ -66,12 +67,12 @@ export default async function InvoiceDetail({ params }: any) {
           {canPay && (
             <div className="card">
               <h3>Record payment</h3>
-              <form action={recordPayment}>
+              <form action={recordPayment}><input type="hidden" name="idempotency_key" value={crypto.randomUUID()} />
                 <input type="hidden" name="invoice_id" value={inv.id} />
                 <label>Amount received (Rs)</label><input name="amount" type="number" step="0.01" min="1" max={bal} defaultValue={bal} required />
                 <label>Payment mode</label>
                 <select name="method"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option></select>
-                <button className="btn" style={{ marginTop: 14, width: '100%' }}>Save payment</button>
+                <SubmitBtn className="btn" style={{ marginTop: 14, width: '100%' }} busy="Saving…">Save payment</SubmitBtn>
                 <p className="sm mut" style={{ marginTop: 8 }}>Enter less than {fmtINR(bal)} to record a partial payment.</p>
               </form>
             </div>)}
