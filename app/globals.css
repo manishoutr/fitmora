@@ -104,3 +104,22 @@ footer { border-top:1px solid var(--line); padding:34px 0; color:var(--mut); fon
 .qa a:hover { border-color:var(--brand); color:var(--brand); }
 .btn.danger { background:#FF3B30; }
 .fitmora-logo svg { height:1.35em; width:auto; display:block; }
+
+/* phone polish */
+.tabbar { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+@media (max-width:700px){
+  .navlinks a:not(.btn){display:none;}
+  .navlinks{gap:10px;}
+  .wrap{padding:0 16px;}
+  .topnav{padding:12px 0;}
+  .hero{padding:52px 0 36px;}
+  .hero h1{font-size:31px; letter-spacing:-.8px;}
+  .hero p{font-size:15px;}
+  .section{padding:38px 0;}
+  .section h2{font-size:24px;}
+  .price{font-size:28px;}
+  input,select,textarea,.btn{min-height:44px;}
+  .btn.sm{min-height:36px;}
+  .pagehead .row{flex-wrap:wrap;}
+  footer .row{flex-direction:column; align-items:flex-start; gap:10px;}
+}
