@@ -1,0 +1,234 @@
+[
+  {
+    "key": "member_crm",
+    "label": "Member management and CRM",
+    "tier": "starter",
+    "status": "built",
+    "note": "",
+    "category": "Members"
+  },
+  {
+    "key": "renewals",
+    "label": "Membership plans, renewals and expiry tracking",
+    "tier": "starter",
+    "status": "built",
+    "note": "",
+    "category": "Members"
+  },
+  {
+    "key": "payments",
+    "label": "Payment collection and tracking",
+    "tier": "starter",
+    "status": "built",
+    "note": "Manual recording (cash/UPI/card/bank). No payment gateway yet.",
+    "category": "Billing"
+  },
+  {
+    "key": "gst_invoices",
+    "label": "GST-ready invoices and receipts",
+    "tier": "starter",
+    "status": "built",
+    "note": "Invoice PDF built. Receipts use the invoice payment section.",
+    "category": "Billing"
+  },
+  {
+    "key": "qr_attendance",
+    "label": "QR attendance",
+    "tier": "starter",
+    "status": "built",
+    "note": "Camera scanner, manual check-in with owner approval, expiry warnings, analytics.",
+    "category": "Attendance"
+  },
+  {
+    "key": "reports_basic",
+    "label": "Basic revenue and attendance reports",
+    "tier": "starter",
+    "status": "built",
+    "note": "",
+    "category": "Reports"
+  },
+  {
+    "key": "brand_app",
+    "label": "Member app with gym name and colours",
+    "tier": "starter",
+    "status": "partial",
+    "note": "Name, colours and splash text done. Logo upload not built.",
+    "category": "Member app"
+  },
+  {
+    "key": "support_standard",
+    "label": "Standard support",
+    "tier": "starter",
+    "status": "ops",
+    "note": "Service, not software.",
+    "category": "Operations"
+  },
+  {
+    "key": "brand_app_full",
+    "label": "Fully branded member app experience",
+    "tier": "growth",
+    "status": "partial",
+    "note": "Colours/name per gym done. Custom icon/splash assets not built.",
+    "category": "Member app"
+  },
+  {
+    "key": "renewal_reminders",
+    "label": "Automated renewal and payment reminders",
+    "tier": "growth",
+    "status": "planned",
+    "note": "Needs WhatsApp/SMS provider credentials.",
+    "category": "Operations"
+  },
+  {
+    "key": "whatsapp",
+    "label": "WhatsApp integration",
+    "tier": "growth",
+    "status": "planned",
+    "note": "Needs WhatsApp Business API credentials.",
+    "category": "Operations"
+  },
+  {
+    "key": "workout_diet",
+    "label": "Workout and diet management",
+    "tier": "growth",
+    "status": "partial",
+    "note": "Workout plans and session logging, diet plan screen done. Trainer plan builder comes with the trainers item.",
+    "category": "Member app"
+  },
+  {
+    "key": "trainers_pt",
+    "label": "Trainer profiles and PT session management",
+    "tier": "growth",
+    "status": "planned",
+    "note": "Trainers section is a later build step.",
+    "category": "Operations"
+  },
+  {
+    "key": "class_booking",
+    "label": "Class scheduling and bookings",
+    "tier": "growth",
+    "status": "built",
+    "note": "Weekly calendar with roster, reschedule and cancel done.",
+    "category": "Operations"
+  },
+  {
+    "key": "leads_crm",
+    "label": "Lead and enquiry management CRM",
+    "tier": "growth",
+    "status": "planned",
+    "note": "Platform-level leads exist; per-gym lead CRM not built.",
+    "category": "Members"
+  },
+  {
+    "key": "reports_advanced",
+    "label": "Advanced revenue, retention and attendance reports",
+    "tier": "growth",
+    "status": "planned",
+    "note": "Basic reports only today.",
+    "category": "Reports"
+  },
+  {
+    "key": "progress_tracking",
+    "label": "Member progress tracking",
+    "tier": "growth",
+    "status": "built",
+    "note": "Weight log and chart. Other measurements/photos not built.",
+    "category": "Member app"
+  },
+  {
+    "key": "support_priority",
+    "label": "Priority support",
+    "tier": "growth",
+    "status": "ops",
+    "note": "Service, not software.",
+    "category": "Operations"
+  },
+  {
+    "key": "multi_branch",
+    "label": "Centralised multi-branch dashboard",
+    "tier": "pro",
+    "status": "partial",
+    "note": "Branches exist in the data model. No branch management or switcher UI.",
+    "category": "Operations"
+  },
+  {
+    "key": "branch_reports",
+    "label": "Branch-wise revenue and performance",
+    "tier": "pro",
+    "status": "planned",
+    "note": "",
+    "category": "Reports"
+  },
+  {
+    "key": "custom_roles",
+    "label": "Custom roles and permissions",
+    "tier": "pro",
+    "status": "planned",
+    "note": "Fixed roles only today.",
+    "category": "Operations"
+  },
+  {
+    "key": "analytics_advanced",
+    "label": "Advanced analytics and business insights",
+    "tier": "pro",
+    "status": "planned",
+    "note": "",
+    "category": "Reports"
+  },
+  {
+    "key": "trainer_commission",
+    "label": "Trainer performance and commission tracking",
+    "tier": "pro",
+    "status": "planned",
+    "note": "",
+    "category": "Billing"
+  },
+  {
+    "key": "inventory_pos",
+    "label": "Inventory and POS management",
+    "tier": "pro",
+    "status": "planned",
+    "note": "Items library exists for invoicing; no stock or POS.",
+    "category": "Billing"
+  },
+  {
+    "key": "biometric",
+    "label": "Biometric and access-control integrations",
+    "tier": "pro",
+    "status": "built",
+    "note": "Device webhook, registry, member mapping, offline sync done. Real hardware test pending his device model.",
+    "category": "Attendance"
+  },
+  {
+    "key": "api_integrations",
+    "label": "API and third-party integrations",
+    "tier": "pro",
+    "status": "partial",
+    "note": "Member and device REST endpoints only. No public API keys or docs.",
+    "category": "Operations"
+  },
+  {
+    "key": "custom_domain",
+    "label": "Custom domain options",
+    "tier": "pro",
+    "status": "partial",
+    "note": "Domain table exists. No domain routing or verification.",
+    "category": "Member app"
+  },
+  {
+    "key": "data_migration",
+    "label": "Data migration and assisted onboarding",
+    "tier": "pro",
+    "status": "ops",
+    "note": "Service, not software.",
+    "category": "Operations"
+  },
+  {
+    "key": "account_manager",
+    "label": "Dedicated account manager",
+    "tier": "pro",
+    "status": "ops",
+    "note": "Service, not software.",
+    "category": "Operations"
+  }
+]
