@@ -51,7 +51,7 @@ export default async function Members({ searchParams }: any) {
           </tbody></table>
         </div>
         <div>
-          <div className="card" style={{ marginBottom: 16 }}>
+          <div className="card" id="new-member" style={{ marginBottom: 16 }}>
             <h3>Add member</h3>
             <form action={addMember}>
               <label>Full name</label><input name="full_name" required />
@@ -60,7 +60,7 @@ export default async function Members({ searchParams }: any) {
               <button className="btn" style={{ marginTop: 14 }}>Add member</button>
             </form>
           </div>
-          <div className="card">
+          <div className="card" id="sell">
             <h3>Assign membership</h3>
             <p className="sm mut">Creates the subscription and a GST invoice in one step.</p>
             <form action={assignSubscription}>
