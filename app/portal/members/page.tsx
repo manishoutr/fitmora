@@ -25,7 +25,8 @@ export default async function Members({ searchParams }: any) {
   return (
     <>
       {limitHit && <div className="card" style={{ background: '#FFF4E5', marginBottom: 16, padding: '14px 18px' }}><b>Member limit reached.</b> <span className="sm">Your {String(searchParams?.plan || 'current')} plan allows {String(searchParams?.n || '')} members. Ask your platform admin to move your gym to a bigger plan, then add this member again.</span></div>}
-      <div className="pagehead"><h1>Members</h1><span className="mut sm">{members.length} shown</span></div>
+      <div className="pagehead"><h1>Members</h1>
+        <a className="btn" href="/portal/members/new">+ Add member & collect payment</a><span className="mut sm">{members.length} shown</span></div>
       <div className="grid c3" style={{ gridTemplateColumns: '1fr 340px' }}>
         <div className="card">
           <form className="row" style={{ marginBottom: 14 }}><input name="q" placeholder="Search name, number or phone" defaultValue={s} style={{ maxWidth: 320 }} /><button className="btn sec sm">Search</button></form>

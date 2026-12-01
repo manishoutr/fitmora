@@ -2,7 +2,6 @@ import { q } from '../../lib/db';
 import { currentUser } from '../../lib/auth';
 import { Stat, Pill, Bars } from '../../lib/ui';
 import { fmtINR, fmtDate } from '../../lib/tenant';
-import { renewSubscription } from './actions';
 import { SubmitBtn } from '../../lib/submit';
 import { redirect } from 'next/navigation';
 export const dynamic = 'force-dynamic';
@@ -102,7 +101,7 @@ export default async function PortalHome({ searchParams }: any) {
 
       <h3 style={{ margin: '4px 0 12px' }}>Quick actions</h3>
       <div className="qa" style={{ marginBottom: 24 }}>
-        <a href="/portal/members#new-member">+ New member</a>
+        <a href="/portal/members/new">+ New member</a>
         <a href="/portal/members#sell">Sell membership</a>
         <a href="/portal/invoices?status=open">Collect payment</a>
         <a href="/portal/invoices/new">Generate invoice</a>
@@ -117,7 +116,7 @@ export default async function PortalHome({ searchParams }: any) {
             <a key={v} href={'/portal?range=' + v} style={range === v ? { borderColor: 'var(--brand)', color: 'var(--brand)', fontWeight: 700 } : {}}>{l}</a>)}
         </div>
       </div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(5,1fr)', marginBottom: 20, gap: 16 }}>
+      <div className="grid c5" style={{ marginBottom: 20, gap: 16 }}>
         <Stat v={k.active} l="Active members" />
         <Stat v={<>{fmtINR(k.collected_range)} <Delta cur={Number(k.collected_range)} prev={Number(k.collected_prev)} /></>} l={'Collected, ' + rangeLabel} />
         <Stat v={k.new_range} l={'New members, ' + rangeLabel} />
@@ -136,7 +135,7 @@ export default async function PortalHome({ searchParams }: any) {
         <div className="card"><h3 style={{ marginBottom: 12 }}>Expiring memberships</h3>
           <table className="tbl"><tbody>
             {expiring.rows.map((r: any) => <tr key={r.member_number}><td>{r.full_name}<br /><span className="mut sm">{r.member_number}</span></td><td><Pill s={r.status} /></td><td className="sm mut">{fmtDate(r.ends_on)}</td>
-              <td><form action={renewSubscription}><input type="hidden" name="idem" value={crypto.randomUUID()} /><input type="hidden" name="member_id" value={r.member_id} /><SubmitBtn className="btn sec sm" busy="Renewing…">Renew</SubmitBtn></form></td></tr>)}
+              <td><a className="btn sec sm" href={'/portal/members/' + r.member_id + '/renew'}>Renew</a></td></tr>)}
           </tbody></table></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Recent payments</h3>
           <table className="tbl"><tbody>
