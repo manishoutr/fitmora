@@ -3,6 +3,7 @@ import { currentUser } from '../../lib/auth';
 import { Stat, Pill, Bars } from '../../lib/ui';
 import { fmtINR, fmtDate } from '../../lib/tenant';
 import { renewSubscription } from './actions';
+import { SubmitBtn } from '../../lib/submit';
 import { redirect } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 export default async function PortalHome({ searchParams }: any) {
@@ -135,7 +136,7 @@ export default async function PortalHome({ searchParams }: any) {
         <div className="card"><h3 style={{ marginBottom: 12 }}>Expiring memberships</h3>
           <table className="tbl"><tbody>
             {expiring.rows.map((r: any) => <tr key={r.member_number}><td>{r.full_name}<br /><span className="mut sm">{r.member_number}</span></td><td><Pill s={r.status} /></td><td className="sm mut">{fmtDate(r.ends_on)}</td>
-              <td><form action={renewSubscription}><input type="hidden" name="member_id" value={r.member_id} /><button className="btn sec sm">Renew</button></form></td></tr>)}
+              <td><form action={renewSubscription}><input type="hidden" name="idem" value={crypto.randomUUID()} /><input type="hidden" name="member_id" value={r.member_id} /><SubmitBtn className="btn sec sm" busy="Renewing…">Renew</SubmitBtn></form></td></tr>)}
           </tbody></table></div>
         <div className="card"><h3 style={{ marginBottom: 12 }}>Recent payments</h3>
           <table className="tbl"><tbody>

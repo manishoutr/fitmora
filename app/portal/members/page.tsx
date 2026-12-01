@@ -4,6 +4,7 @@ import { Pill } from '../../../lib/ui';
 import { fmtDate, fmtINR } from '../../../lib/tenant';
 import { redirect } from 'next/navigation';
 import { addMember, assignSubscription, setMemberStatus, freezeSubscription, unfreezeSubscription } from '../actions';
+import { SubmitBtn } from '../../../lib/submit';
 export const dynamic = 'force-dynamic';
 export default async function Members({ searchParams }: any) {
   const u = await currentUser(); if (!u?.tenant_id) redirect('/login');
@@ -53,23 +54,23 @@ export default async function Members({ searchParams }: any) {
         <div>
           <div className="card" id="new-member" style={{ marginBottom: 16 }}>
             <h3>Add member</h3>
-            <form action={addMember}>
+            <form action={addMember}><input type="hidden" name="idem" value={crypto.randomUUID()} />
               <label>Full name</label><input name="full_name" required />
               <label>Phone</label><input name="phone" />
               <label>Email</label><input name="email" type="email" />
-              <button className="btn" style={{ marginTop: 14 }}>Add member</button>
+              <SubmitBtn className="btn" style={{ marginTop: 14 }} busy="Saving…">Add member</SubmitBtn>
             </form>
           </div>
           <div className="card" id="sell">
             <h3>Assign membership</h3>
             <p className="sm mut">Creates the subscription and a GST invoice in one step.</p>
-            <form action={assignSubscription}>
+            <form action={assignSubscription}><input type="hidden" name="idem" value={crypto.randomUUID()} />
               <label>Member</label>
               <select name="member_id">{members.map((m: any) => <option key={m.id} value={m.id}>{m.full_name} ({m.member_number})</option>)}</select>
               <label>Plan</label>
               <select name="plan_id">{plans.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
               <label>Start date</label><input type="date" name="starts_on" />
-              <button className="btn" style={{ marginTop: 14 }}>Assign and invoice</button>
+              <SubmitBtn className="btn" style={{ marginTop: 14 }} busy="Saving…">Assign and invoice</SubmitBtn>
             </form>
           </div>
         </div>
