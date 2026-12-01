@@ -21,7 +21,7 @@ export default async function Plans() {
               <h3 style={{ margin: 0 }}>{p.name} {p.badge && <span className="pill info" style={{ marginLeft: 8 }}>{p.badge}</span>}</h3>
               <span className="sm mut">{cnt(p.id)} gym{cnt(p.id) === 1 ? '' : 's'} on this plan</span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: 28 }}>
+            <div className="splita">
               <div>
                 <label>Plan name</label><input name="name" defaultValue={p.name} required />
                 <label>Tagline</label><input name="tagline" defaultValue={p.tagline || ''} />

@@ -39,24 +39,24 @@ export default async function InvoiceDetail({ params, searchParams }: any) {
       <div className="pagehead">
         <div>
           <Link href="/portal/invoices" className="sm" style={{ color: 'var(--brand)' }}>All invoices</Link>
-          <h1 style={{ marginTop: 4 }}>{inv.invoice_number} {inv.overdue ? <span className="pill bad" style={{ fontSize: 15 }}>overdue</span> : <span style={{ fontSize: 15 }}><Pill s={inv.status} /></span>}</h1>
+          <h1 style={{ marginTop: 4 }}>{inv.invoice_number} {inv.overdue ? <span className="pill bad" style={{ fontSize: 14 }}>overdue</span> : <span style={{ fontSize: 14 }}><Pill s={inv.status} /></span>}</h1>
         </div>
         <div className="row" style={{ gap: 8 }}>
           {inv.status === 'draft' && <form action={sendInvoice}><input type="hidden" name="invoice_id" value={inv.id} /><button className="btn">Mark as sent</button></form>}
           {['open', 'partial'].includes(inv.status) && <form action={sendInvoice}><input type="hidden" name="invoice_id" value={inv.id} /><button className="btn sec">{inv.sent_at ? 'Resend' : 'Send'}</button></form>}
           <a className="btn sec" href={`/api/portal/invoices/${inv.id}/pdf`} target="_blank">Download PDF</a>
-          {!['void', 'paid'].includes(inv.status) && Number(inv.amount_paid) === 0 && <form action={voidInvoice}><input type="hidden" name="invoice_id" value={inv.id} /><button className="btn sec" style={{ color: '#E52D22' }}>Void</button></form>}
+          {!['void', 'paid'].includes(inv.status) && Number(inv.amount_paid) === 0 && <form action={voidInvoice}><input type="hidden" name="invoice_id" value={inv.id} /><button className="btn sec" style={{ color: 'var(--badtxt)' }}>Void</button></form>}
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 320px', gap: 20, alignItems: 'start' }}>
-        <div style={{ background: '#fff', borderRadius: 4, boxShadow: '0 2px 14px rgba(0,0,0,.12)', padding: 36, fontSize: 13.5 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+      <div className="split">
+        <div style={{ background: '#fff', borderRadius: 4, boxShadow: '0 2px 14px rgba(0,0,0,.12)', padding: 36, fontSize: 14 }}>
+          <div className="invflex">
             <div><div style={{ fontWeight: 800, fontSize: 18, color: 'var(--brand)' }}>{tenant.name}</div>
               <div className="mut sm" style={{ whiteSpace: 'pre-line', marginTop: 4 }}>{tenant.address}{tenant.gstin ? `\nGSTIN ${tenant.gstin}` : ''}</div></div>
             <div style={{ textAlign: 'right' }}><div style={{ fontSize: 28, fontWeight: 300, letterSpacing: '.08em' }}>INVOICE</div><div className="mut"># {inv.invoice_number}</div>
               <div style={{ marginTop: 8 }} className="sm mut">Balance due</div><div style={{ fontSize: 22, fontWeight: 700 }}>{fmtINR(bal)}</div></div>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 28 }}>
+          <div className="invflex" style={{ marginTop: 28 }}>
             <div><div className="mut sm">Bill to</div><b>{inv.full_name}</b><div className="mut sm">{inv.member_number} {inv.phone ? '· ' + inv.phone : ''}</div></div>
             <div style={{ textAlign: 'right' }} className="sm"><div>Invoice date: {fmtDate(inv.issued_on)}</div><div>Due date: {fmtDate(inv.due_on)}</div></div>
           </div>
@@ -94,7 +94,7 @@ export default async function InvoiceDetail({ params, searchParams }: any) {
                 <input type="hidden" name="invoice_id" value={inv.id} />
                 <label>Refund amount (Rs)</label><input name="amount" type="number" step="0.01" min="1" max={refundable} defaultValue={refundable} required />
                 <label>Reason</label><input name="reason" placeholder="e.g. member cancelled in cooling-off period" />
-                <button className="btn sec" style={{ marginTop: 14, width: '100%', color: '#E52D22' }}>Issue refund (credit note)</button>
+                <button className="btn sec" style={{ marginTop: 14, width: '100%', color: 'var(--badtxt)' }}>Issue refund (credit note)</button>
                 <p className="sm mut" style={{ marginTop: 8 }}>Creates a credit note and reduces the amount received on this invoice. Refund the member by the same mode they paid.</p>
               </form>
             </div>)}
@@ -104,7 +104,7 @@ export default async function InvoiceDetail({ params, searchParams }: any) {
               <div style={{ marginBottom: 10 }}>
                 {credits.map((c: any) => (
                   <div key={c.id} className="row" style={{ justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
-                    <div><b className="sm" style={{ color: '#E52D22' }}>- {fmtINR(c.amount)}</b><div className="sm mut">credit note{c.reason ? ' - ' + c.reason : ''}</div></div>
+                    <div><b className="sm" style={{ color: 'var(--badtxt)' }}>- {fmtINR(c.amount)}</b><div className="sm mut">credit note{c.reason ? ' - ' + c.reason : ''}</div></div>
                     <span className="sm mut">{fmtDate(c.created_at)}</span>
                   </div>))}
               </div>)}

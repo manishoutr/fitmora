@@ -25,12 +25,12 @@ export default async function SessionDetail({ params }: any) {
       <div className="pagehead">
         <div>
           <Link href="/portal/classes" className="sm" style={{ color: 'var(--brand)' }}>Back to calendar</Link>
-          <h1 style={{ marginTop: 4 }}>{s.type_name} {s.cancelled && <span className="pill bad" style={{ fontSize: 15 }}>cancelled</span>}</h1>
+          <h1 style={{ marginTop: 4 }}>{s.type_name} {s.cancelled && <span className="pill bad" style={{ fontSize: 14 }}>cancelled</span>}</h1>
           <span className="mut sm">{d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}, {d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} to {e.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · {s.instructor || 'Instructor TBA'}</span>
         </div>
         <div className="sm" style={{ textAlign: 'right' }}><b style={{ fontSize: 22 }}>{booked.length}/{s.capacity}</b><div className="mut">booked · {attended} attended</div></div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 320px', gap: 20, alignItems: 'start' }}>
+      <div className="split">
         <div className="card" style={{ padding: 0 }}>
           <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--line)' }}><b>Roster</b></div>
           <table className="tbl"><thead><tr><th>Member</th><th>Status</th><th style={{ textAlign: 'right' }}>Attendance</th></tr></thead><tbody>

@@ -27,7 +27,7 @@ export default async function Items({ searchParams }: any) {
           <b>Low stock:</b> {low.map((i: any) => `${i.name} (${i.stock_qty} left)`).join(', ')}
         </div>
       )}
-      <div style={{ display: 'grid', gridTemplateColumns: formOpen ? 'minmax(0,1fr) 340px' : '1fr', gap: 20, alignItems: 'start' }}>
+      <div className={formOpen ? 'split s340' : ''}>
         <div className="card" style={{ padding: 0 }}>
           <div style={{ display: 'flex', gap: 4, padding: '12px 16px 0', borderBottom: '1px solid var(--line)' }}>
             {[['active', 'Active', items.filter((i: any) => i.active).length], ['inactive', 'Inactive', items.filter((i: any) => !i.active).length]].map(([k, l, n]: any) => (

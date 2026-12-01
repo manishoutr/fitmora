@@ -1,9 +1,16 @@
 import Link from 'next/link';
 import { NavLinks } from './navlinks';
 import { FitmoraLogo } from './logo';
+
+export function brandFg(hex: string): string {
+  const h = (hex || '').replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#fff';
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 >= 150 ? '#1C1C1E' : '#fff';
+}
 export function Logo({ name = 'FITMORA' }: { name?: string }) {
   if (name.toUpperCase() === 'FITMORA') return <FitmoraLogo />;
-  return <span className="logo">{name.slice(0, 3)}<b>{name.slice(3)}</b></span>;
+  return <span className="logo">{name}</span>;
 }
 export function Pill({ s }: { s: string }) {
   const ok = ['active','paid','succeeded','ok','booked','delivered','Won','attended','trial'].includes(s);
@@ -16,7 +23,7 @@ export function Stat({ v, l }: { v: any; l: string }) {
 }
 export function StaffShell({ tenant, user, section, children, nav }: any) {
   return (
-    <div className="shell" style={{ ['--brand' as any]: tenant.primary_color, ['--accent' as any]: tenant.accent_color }}>
+    <div className="shell" style={{ ['--brand' as any]: tenant.primary_color, ['--accent' as any]: tenant.accent_color, ['--brand-fg' as any]: brandFg(tenant.primary_color) }}>
       <nav className="sidenav">
         <Link href="/portal" className="logo"><Logo name={tenant.display_name || 'GYM'} /></Link>
         <NavLinks nav={nav} />
